@@ -421,13 +421,13 @@ function computeDPS(p) {
   const pp = p.eight ? 1.4375 : 1.0;
   // 地狱 MonsterSkillBonus +7 对宠物技能生效；BO+战斗指挥的 +1 也加到女枪自身技能
   const bc = p.bc ? 1 : 0;
-  const hellSkillBonus = 7;
-  const jabL = 3 + hellSkillBonus + bc;
-  const mpsL = 9 + hellSkillBonus + bc;
-  const jabDmgPct = -15 + 3 * (jabL - 1);
-  const jabArPct = 10 + 9 * (jabL - 1);
-  const mpsArPct = 20 + 15 * (mpsL - 1);
-  const mpsEleAvg = (1 + 16 + 12 * (mpsL - 1)) / 2;
+  const hellPetSkillBonus = 7;
+  const hellPetJabL = 3 + hellPetSkillBonus + bc;
+  const hellPetMpsL = 9 + hellPetSkillBonus + bc;
+  const hellPetJabDmgPct = -15 + 3 * (hellPetJabL - 1);
+  const hellPetJabArPct = 10 + 9 * (hellPetJabL - 1);
+  const hellPetMpsArPct = 20 + 15 * (hellPetMpsL - 1);
+  const hellPetMpsEleAvg = (1 + 16 + 12 * (hellPetMpsL - 1)) / 2;
   let auraEd = 0, auraSias = 0, auraAr = 0;
   if (p.aura === 'concentration') { auraEd = 285 + 15 * bc; }
   else if (p.aura === 'fanaticism') { auraEd = 118 + 9 * bc; auraSias = 31 + bc; auraAr = 95 + 5 * bc; }
@@ -449,8 +449,8 @@ function computeDPS(p) {
   const arCore = 140 * ml.th / 100 * pp + arBind + arMastery;
   const arPct = 0.66 + auraAr / 100;
   const arA1 = arCore * (1 + arPct);
-  const arJab = arCore * (1 + arPct + jabArPct / 100);
-  const arMps = arCore * (1 + arPct + mpsArPct / 100);
+  const arJab = arCore * (1 + arPct + hellPetJabArPct / 100);
+  const arMps = arCore * (1 + arPct + hellPetMpsArPct / 100);
   const hA1 = hitChance(arA1, lv, 96, 1568);
   const hJab = hitChance(arJab, lv, 96, 1568);
   const hMps = hitChance(arMps, lv, 96, 1568);
@@ -464,14 +464,14 @@ function computeDPS(p) {
   const a1Dps = a1Hit * 25 / aFrame * 1.05;
 
   // 女枪：Jab（3段，每击 calc1=-15+3×(L−1)%；L = 3+地狱7+BC）
-  const jabDphys = (a1mean * (1 + jabDmgPct / 100) * pp + flat) * edMult;
+  const jabDphys = (a1mean * (1 + hellPetJabDmgPct / 100) * pp + flat) * edMult;
   const jMult = 3 * 25 / jFrame;
   const jabDps = (jabDphys + 69) * 1.05 * jMult;
   const jabPhysDps = jabDphys * 1.05 * jMult;
 
   // 女枪：MonPowerStrike（100%物理 + 电1–(16+12×(L−1))，平均后电÷2；L = 9+地狱7+BC）
   const mpsDphys = (a1mean * pp + flat) * edMult;
-  const mpsElem = (mpsEleAvg * pp * edMult) / 2;
+  const mpsElem = (hellPetMpsEleAvg * pp * edMult) / 2;
   const mMult = 25 / mFrame;
   const mpsDps = (mpsDphys + 69 + mpsElem) * 1.05 * mMult;
   const mpsPhysDps = mpsDphys * 1.05 * mMult;
